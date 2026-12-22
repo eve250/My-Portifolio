@@ -99,13 +99,35 @@ export const profile = {
   // Fallback copy of the projects stored in the database.
   projects: [
     {
+      title: 'Executive Intelligence Dashboard',
+      category: 'Full-Stack Development',
+      stack: 'React.Django',
+      icon: 'code',
+      from: '#DE6449',
+      to: '#EE9663',
+      description:
+        'This is a system that integrates with other systems to provide aggregated data for the executives enabling them to make quick decisions and have access to information from different systems in one system',
+      links: [{ label: 'EID', url: 'https://eid.greenhillacademy.ac.ug/' }],
+    },
+    {
+      title: 'Authentication System',
+      category: 'Backend',
+      stack: 'React.Django',
+      icon: 'code',
+      from: '#DE6449',
+      to: '#EE9663',
+      description:
+        'This is a system that enables users access different systems through one auth',
+      links: [{ label: 'Auth System', url: 'https://auth.greenhillacademy.ac.ug' }],
+    },
+    {
       title: 'Inventory System',
       category: 'Full-Stack',
       stack: 'python-Django',
       icon: 'code',
       from: '#DE6449',
       to: '#EE9663',
-      description: 'A system that nyondo hardware can use to  manage their stock',
+      description: 'A system that nyondo hardware can use to manage their stock',
       links: [
         { label: 'Nyondo Inventory System', url: 'https://nyondo-system-4.onrender.com' },
       ],
