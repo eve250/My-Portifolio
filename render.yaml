@@ -1,0 +1,35 @@
+# Render Blueprint — deploys the Django API from backend/ plus a Postgres database.
+# In Render: New + > Blueprint, pick the repo, and Render reads this file.
+
+databases:
+  - name: portfolio-db
+    databaseName: portfolio
+    user: portfolio
+    plan: free
+
+services:
+  - type: web
+    name: my-portifolio-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: >-
+      pip install -r requirements.txt &&
+      python manage.py collectstatic --noinput &&
+      python manage.py migrate &&
+      python manage.py seed_content
+    startCommand: gunicorn config.wsgi:application --bind 0.0.0.0:$PORT
+    healthCheckPath: /api/content/
+    envVars:
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "false"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: portfolio-db
+          property: connectionString
+      # Asked for when you create the Blueprint. Add both the Netlify URL later,
+      # comma-separated, e.g. http://localhost:5173,https://your-site.netlify.app
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
