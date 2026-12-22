@@ -6,6 +6,15 @@ import dj_database_url
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
+# Load backend/.env when it exists (local dev, gitignored). Real OS environment
+# variables always win, so Render's dashboard values are never overridden.
+try:
+    from dotenv import load_dotenv
+
+    load_dotenv(BASE_DIR / '.env')
+except ImportError:
+    pass
+
 
 def env_list(name, default):
     raw = os.environ.get(name, default)
