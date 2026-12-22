@@ -115,19 +115,22 @@ Tokens: access 2 hours, refresh 7 days; the client refreshes automatically on a 
 
 ## Deployment
 
-Front end and back end deploy separately.
+Everything runs on Render: one web service for the Django API, one free static
+site for the React build. `render.yaml` describes both.
 
-### Backend (Render / Railway / Fly.io)
+### Backend (Render web service)
 
-1. Add `gunicorn` + `whitenoise` and serve static files through whitenoise; allow your domain in
-   `DJANGO_ALLOWED_HOSTS`.
+1. `gunicorn` + `whitenoise` are already installed and configured; allow your
+   Render hostname via `DJANGO_ALLOWED_HOSTS` (it is also added automatically
+   from `RENDER_EXTERNAL_HOSTNAME`).
 2. Environment variables:
    - `DJANGO_SECRET_KEY` — long random string
    - `DJANGO_DEBUG=false`
-   - `DJANGO_ALLOWED_HOSTS=your-backend.onrender.com`
-   - `CORS_ALLOWED_ORIGINS=https://<your-site>.netlify.app`
+   - `DJANGO_ALLOWED_HOSTS=my-portifolio-28ji.onrender.com`
+   - `CORS_ALLOWED_ORIGINS=https://my-portifolio-web.onrender.com`
+   - `DATABASE_URL` — from a Render Postgres instance (Internal Connection String)
    - `POSTGRES_DB` / `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_HOST` / `POSTGRES_PORT`
-     — `settings.py` switches from SQLite to Postgres automatically when `POSTGRES_DB` is set.
+     — used when `DATABASE_URL` is absent; `settings.py` falls back to SQLite if neither is set.
 3. Build/start: `pip install -r requirements.txt`, `python manage.py migrate`,
    `gunicorn config.wsgi:application`.
 4. Create your admin there once: `python manage.py createsuperuser` (or `seed_content`).
@@ -135,13 +138,14 @@ Front end and back end deploy separately.
    Either mount a persistent volume at `media/`, serve it via whitenoise/S3, or later swap
    `DEFAULT_FILE_STORAGE` for S3 / Cloudinary.
 
-### Front end (Netlify / Vercel)
+### Front end (Render static site)
 
-- Build command: `npm run build`, publish directory: `dist`
-- Build-time env var: `VITE_API_URL=https://your-backend.onrender.com/api`
-- SPA routing: redirect `/*` → `/index.html` with status 200
-  (Netlify: `public/_redirects` with `/*  /index.html  200`; Vercel: a rewrite rule).
-  Without this, refreshing `/admin` or `/portfolio` 404s.
+- New + → Static Site → connect the repo.
+- Build command: `npm ci && npm run build`, publish directory: `dist`
+- Build-time env var: `VITE_API_URL=https://my-portifolio-28ji.onrender.com/api`
+- SPA routing: `render.yaml` adds a rewrite `/*` → `/index.html` (status 200) so
+  refreshing `/admin` or `/portfolio` does not 404.
+- Add the static site URL to the backend's `CORS_ALLOWED_ORIGINS`.
 
 ---
 
