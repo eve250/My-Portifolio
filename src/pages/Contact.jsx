@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Mail, MapPin, Phone, Send } from 'lucide-react';
 import { useContent } from '../context/ContentContext';
+import WhatsappIcon from '../components/WhatsappIcon';
 
 const FIELD =
   'w-full rounded-xl border border-line bg-bg px-4 py-3 text-[12.5px] outline-none transition placeholder:text-muted/60 focus:border-primary focus:ring-2 focus:ring-primary/20';
@@ -20,9 +21,35 @@ export default function Contact() {
     setSent(true);
   };
 
+  // Local Ugandan format (07…) → international wa.me format (2567…)
+  const rawWhatsapp = String(profile.whatsapp || profile.phone || '').replace(/\D/g, '');
+  const whatsappNumber = rawWhatsapp.startsWith('0') ? `256${rawWhatsapp.slice(1)}` : rawWhatsapp;
+  const whatsappDisplay = profile.whatsapp || profile.phone;
+
+  const sendOnWhatsapp = () => {
+    if (!whatsappNumber) return;
+    const text = `Hi ${profile.name}, I'm ${form.name}${form.email ? ` (${form.email})` : ''}.\n\n${form.message}`;
+    window.open(
+      `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(text)}`,
+      '_blank',
+      'noopener,noreferrer'
+    );
+  };
+
   const info = [
     { icon: Mail, label: 'Email', value: profile.email, href: `mailto:${profile.email}` },
     { icon: Phone, label: 'Phone', value: profile.phone, href: `tel:${profile.phone.replace(/\s/g, '')}` },
+    ...(whatsappNumber.length > 5
+      ? [
+          {
+            icon: WhatsappIcon,
+            label: 'WhatsApp',
+            value: whatsappDisplay,
+            href: `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(`Hi ${profile.name}, I found your portfolio and would like to chat.`)}`,
+            external: true,
+          },
+        ]
+      : []),
     { icon: MapPin, label: 'Location', value: `${profile.city}, ${profile.residence}` },
   ];
 
@@ -54,7 +81,12 @@ export default function Contact() {
                   {item.label}
                 </p>
                 {item.href ? (
-                  <a href={item.href} className="break-all text-[13px] font-medium">
+                  <a
+                    href={item.href}
+                    target={item.external ? '_blank' : undefined}
+                    rel={item.external ? 'noreferrer' : undefined}
+                    className="break-all text-[13px] font-medium"
+                  >
                     {item.value}
                   </a>
                 ) : (
@@ -112,12 +144,23 @@ export default function Contact() {
               className={FIELD}
             />
           </label>
-          <button
-            type="submit"
-            className="brand-grad inline-flex items-center gap-2 rounded-[14px] px-6 py-3.5 text-[12.5px] font-semibold text-white shadow-[0_10px_26px_rgba(222,100,73,.3)] transition hover:-translate-y-0.5"
-          >
-            <Send size={15} /> Send message
-          </button>
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="submit"
+              className="brand-grad inline-flex items-center gap-2 rounded-[14px] px-6 py-3.5 text-[12.5px] font-semibold text-white shadow-[0_10px_26px_rgba(222,100,73,.3)] transition hover:-translate-y-0.5"
+            >
+              <Send size={15} /> Send message
+            </button>
+            {whatsappNumber.length > 5 && (
+              <button
+                type="button"
+                onClick={sendOnWhatsapp}
+                className="inline-flex items-center gap-2 rounded-[14px] border border-line bg-surface px-6 py-3.5 text-[12.5px] font-semibold text-ink transition hover:-translate-y-0.5 hover:border-[#25D366] hover:text-[#1DA851]"
+              >
+                <WhatsappIcon size={15} /> Send on WhatsApp
+              </button>
+            )}
+          </div>
           {sent && (
             <p className="mt-4 text-[11.5px] text-primary-2">
               Opening your email app — once your message is ready, send it and I'll get back to you.

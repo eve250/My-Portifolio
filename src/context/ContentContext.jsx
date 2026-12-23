@@ -24,6 +24,7 @@ function normalize(data) {
     cvUrl: api.cvUrl ?? fb.cvUrl,
     email: api.email ?? fb.email,
     phone: api.phone ?? fb.phone,
+    whatsapp: api.whatsapp ?? fb.whatsapp,
     hero: {
       eyebrow: api.heroEyebrow ?? fb.hero.eyebrow,
       phrases: api.heroPhrases ?? fb.hero.phrases,

@@ -4,6 +4,7 @@ import { Check, Download, Mail, X } from 'lucide-react';
 import { useContent } from '../context/ContentContext';
 import { NAV_LINKS } from '../nav';
 import LocalTime from './LocalTime';
+import WhatsappIcon from './WhatsappIcon';
 
 // Brand marks drawn as inline SVG (no raster assets).
 function GithubMark(props) {
@@ -30,7 +31,13 @@ function TwitterMark(props) {
   );
 }
 
-const SOCIAL_ICONS = { github: GithubMark, linkedin: LinkedinMark, twitter: TwitterMark, mail: Mail };
+const SOCIAL_ICONS = {
+  github: GithubMark,
+  linkedin: LinkedinMark,
+  twitter: TwitterMark,
+  mail: Mail,
+  whatsapp: WhatsappIcon,
+};
 const RING_COLORS = ['var(--color-primary)', 'var(--color-accent)', 'var(--color-primary-2)'];
 
 function Ring({ label, level, color }) {

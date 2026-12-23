@@ -41,11 +41,13 @@ export const profile = {
     { name: 'LinkedIn', icon: 'linkedin', url: '#' },
     { name: 'Twitter', icon: 'twitter', url: '#' },
     { name: 'Email', icon: 'mail', url: 'mailto:evezziwa@gmail.com' },
+    { name: 'WhatsApp', icon: 'whatsapp', url: 'https://wa.me/256709600953' },
   ],
 
   cvUrl: '#', // link to your CV file (e.g. '/cv.pdf' — put it in public/)
   email: 'evezziwa@gmail.com',
   phone: '+256 783 508 962',
+  whatsapp: '0709600953', // local or international format; the site converts it for wa.me links
 
   hero: {
     eyebrow: 'Portfolio 2026',

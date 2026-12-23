@@ -1,7 +1,9 @@
-// Thin client for the Django REST API in ../backend.
-// Set VITE_API_URL in .env to point at a deployed backend.
+// Thin client for the portfolio API.
+// Production: same-origin Netlify Function at /api (set VITE_API_URL to override).
+// Local dev: Django in ../backend on http://localhost:8000/api unless VITE_API_URL is set.
 
-const BASE = (import.meta.env.VITE_API_URL || 'http://localhost:8000/api').replace(/\/$/, '');
+const DEFAULT_BASE = import.meta.env.PROD ? '/api' : 'http://localhost:8000/api';
+const BASE = (import.meta.env.VITE_API_URL || DEFAULT_BASE).replace(/\/$/, '');
 
 const ACCESS_KEY = 'portfolio_access';
 const REFRESH_KEY = 'portfolio_refresh';
@@ -98,7 +100,7 @@ export async function apiFetch(path, { auth = false, body, headers, ...init } = 
       body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
     });
   } catch {
-    const error = new Error('Cannot reach the backend. Is the Django server running?');
+    const error = new Error('Cannot reach the server. Check your connection and try again.');
     error.status = 0;
     throw error;
   }

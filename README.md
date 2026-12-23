@@ -113,39 +113,33 @@ Tokens: access 2 hours, refresh 7 days; the client refreshes automatically on a 
 
 ---
 
-## Deployment
+## Deployment (Netlify — everything in one deploy)
 
-Everything runs on Render: one web service for the Django API, one free static
-site for the React build. `render.yaml` describes both.
+The whole site lives on Netlify:
 
-### Backend (Render web service)
+- **Frontend**: Vite build published from `dist/`.
+- **API**: `netlify/functions/api.mjs`, a single Netlify Function routed at `/api/*`
+  (configured in `netlify.toml`). It mirrors the Django REST API shape, so
+  `src/lib/api.js` and the `/admin` screens work unchanged.
+- **Storage**: Netlify Blobs — content JSON in the `portfolio-content` store,
+  uploaded images in the `portfolio-media` store (served via `/api/media/...`).
+  No database or separate server to deploy. `backend/` (Django) is local-dev only.
 
-1. `gunicorn` + `whitenoise` are already installed and configured; allow your
-   Render hostname via `DJANGO_ALLOWED_HOSTS` (it is also added automatically
-   from `RENDER_EXTERNAL_HOSTNAME`).
-2. Environment variables:
-   - `DJANGO_SECRET_KEY` — long random string
-   - `DJANGO_DEBUG=false`
-   - `DJANGO_ALLOWED_HOSTS=my-portifolio-28ji.onrender.com`
-   - `CORS_ALLOWED_ORIGINS=https://my-portifolio-web.onrender.com`
-   - `DATABASE_URL` — from a Render Postgres instance (Internal Connection String)
-   - `POSTGRES_DB` / `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_HOST` / `POSTGRES_PORT`
-     — used when `DATABASE_URL` is absent; `settings.py` falls back to SQLite if neither is set.
-3. Build/start: `pip install -r requirements.txt`, `python manage.py migrate`,
-   `gunicorn config.wsgi:application`.
-4. Create your admin there once: `python manage.py createsuperuser` (or `seed_content`).
-5. **Uploaded images** need persistent storage in production (container disks are ephemeral).
-   Either mount a persistent volume at `media/`, serve it via whitenoise/S3, or later swap
-   `DEFAULT_FILE_STORAGE` for S3 / Cloudinary.
+### Steps
 
-### Front end (Render static site)
-
-- New + → Static Site → connect the repo.
-- Build command: `npm ci && npm run build`, publish directory: `dist`
-- Build-time env var: `VITE_API_URL=https://my-portifolio-28ji.onrender.com/api`
-- SPA routing: `render.yaml` adds a rewrite `/*` → `/index.html` (status 200) so
-  refreshing `/admin` or `/portfolio` does not 404.
-- Add the static site URL to the backend's `CORS_ALLOWED_ORIGINS`.
+1. Connect the repo to Netlify (Add new site → Import from Git).
+   Build command and publish directory come from `netlify.toml`
+   (`npm run build`, `dist`), Node 22, and the Functions directory `netlify/functions`.
+2. Site configuration → Environment variables (scope: **Functions**):
+   - `ADMIN_USERNAME` — your admin login name
+   - `ADMIN_PASSWORD` — your admin password (or `ADMIN_PASSWORD_HASH`, the sha256 hex
+     of it, if you do not want the plain value stored)
+   - `TOKEN_SECRET` — any long random string (signs login tokens)
+   - optional `AWS_LAMBDA_JS_RUNTIME=nodejs22.x` to pin the Function runtime
+3. Redeploy after changing env vars (values are read per deploy).
+4. Check `https://<your-site>.netlify.app/api/content/` returns JSON — that confirms
+   the Function is routed correctly (it must come before the SPA rewrite in `netlify.toml`).
+5. Visit `/admin` and sign in; edits and image uploads persist in Netlify Blobs.
 
 ---
 

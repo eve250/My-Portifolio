@@ -3,7 +3,19 @@
   publish = "dist"
 
 [build.environment]
-  NODE_VERSION = "20"
+  NODE_VERSION = "22"
+
+# Bundle the function so it can import npm packages (@netlify/blobs).
+[functions]
+  node_bundler = "esbuild"
+
+# API: Netlify Function + Netlify Blobs. Must come BEFORE the SPA fallback,
+# otherwise /* would serve index.html for /api/* requests.
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+  force = true
 
 # SPA fallback: React Router handles /portfolio, /history, /admin, etc.
 # Without this, refreshing any route other than / returns Netlify's 404.

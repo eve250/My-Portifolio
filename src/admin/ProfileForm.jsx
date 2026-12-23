@@ -4,7 +4,7 @@ import { getProfile, updateProfile } from '../lib/api';
 import { useContent } from '../context/ContentContext';
 import { BTN_ICON, BTN_PRIMARY, CARD, FIELD, INPUT, LABEL, Notice } from './ui.jsx';
 
-const SOCIAL_ICON_OPTIONS = ['github', 'linkedin', 'twitter', 'mail'];
+const SOCIAL_ICON_OPTIONS = ['github', 'linkedin', 'twitter', 'mail', 'whatsapp'];
 
 const EMPTY = {
   name: '',
@@ -21,6 +21,7 @@ const EMPTY = {
   cvUrl: '',
   email: '',
   phone: '',
+  whatsapp: '',
   heroEyebrow: '',
   heroPhrases: '',
   reviewUrl: '',
@@ -44,6 +45,7 @@ function fromApi(p) {
     cvUrl: p.cvUrl || '',
     email: p.email || '',
     phone: p.phone || '',
+    whatsapp: p.whatsapp || '',
     heroEyebrow: p.heroEyebrow || '',
     heroPhrases: (p.heroPhrases || []).join('\n'),
     reviewUrl: p.reviewUrl || '',
@@ -248,6 +250,7 @@ export default function ProfileForm() {
           .map((s) => ({ name: s.name.trim(), icon: s.icon, url: s.url.trim() || '#' })),
         cvUrl: form.cvUrl.trim(),
         email: form.email.trim(),
+        whatsapp: form.whatsapp.trim(),
         phone: form.phone.trim(),
         heroEyebrow: form.heroEyebrow.trim(),
         heroPhrases: linesToArray(form.heroPhrases),
@@ -348,6 +351,15 @@ export default function ProfileForm() {
           <label className="block">
             <span className={LABEL}>Phone</span>
             <input className={INPUT} value={form.phone} onChange={set('phone')} />
+          </label>
+          <label className="block">
+            <span className={LABEL}>WhatsApp number</span>
+            <input
+              className={INPUT}
+              value={form.whatsapp}
+              onChange={set('whatsapp')}
+              placeholder="0709600953 or +256 709 600 953"
+            />
           </label>
           <label className="block sm:col-span-2">
             <span className={LABEL}>Roles (one per line)</span>
