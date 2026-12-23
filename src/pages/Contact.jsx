@@ -155,7 +155,7 @@ export default function Contact() {
               <button
                 type="button"
                 onClick={sendOnWhatsapp}
-                className="inline-flex items-center gap-2 rounded-[14px] border border-line bg-surface px-6 py-3.5 text-[12.5px] font-semibold text-ink transition hover:-translate-y-0.5 hover:border-[#25D366] hover:text-[#1DA851]"
+                className="brand-grad inline-flex items-center gap-2 rounded-[14px] px-6 py-3.5 text-[12.5px] font-semibold text-white shadow-[0_10px_26px_rgba(222,100,73,.3)] transition hover:-translate-y-0.5"
               >
                 <WhatsappIcon size={15} /> Send on WhatsApp
               </button>
